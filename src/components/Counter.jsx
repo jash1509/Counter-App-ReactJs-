@@ -19,12 +19,11 @@ import CounterDisplay from './CounterDisplay';
 import CounterControls from './CounterControls';
 import WarningMessage from './WarningMessage';
 
-const LIMIT = 10;
-
 function Counter() {
   // ── State ────────────────────────────────────────────────────
   const [count, setCount] = useState(0);
   const [maxReached, setMaxReached] = useState(0);
+  const [limit, setLimit] = useState(10);
 
   // ── Event Handlers ───────────────────────────────────────────
   const handleIncrement = () => {
@@ -45,6 +44,20 @@ function Counter() {
     setCount(0);
   };
 
+  const handleLimitChange = (e) => {
+    const val = e.target.value;
+    if (val === '') {
+      setLimit('');
+      return;
+    }
+    const num = parseInt(val, 10);
+    if (!isNaN(num) && num > 0) {
+      setLimit(num);
+    }
+  };
+
+  const safeLimit = typeof limit === 'number' && limit > 0 ? limit : 10;
+
   // ── Render ───────────────────────────────────────────────────
   return (
     <article className="counter-card" aria-label="Counter application">
@@ -57,18 +70,27 @@ function Counter() {
         <h1 className="app-title">Interactive Counter</h1>
         <p className="app-subtitle">
           Track your count — limit set at&nbsp;
-          <strong style={{ color: 'var(--color-primary-light)' }}>{LIMIT}</strong>
+          <strong style={{ color: 'var(--color-primary-light)' }}>{limit || '—'}</strong>
         </p>
       </header>
 
       {/* ── Circular value display ── */}
-      <CounterDisplay count={count} limit={LIMIT} />
+      <CounterDisplay count={count} limit={safeLimit} />
 
       {/* ── Stats chips ── */}
       <div className="stats-row" aria-label="Counter statistics">
-        <div className="stat-chip">
-          <p className="stat-label">Limit</p>
-          <p className="stat-value">{LIMIT}</p>
+        <div className="stat-chip limit-chip">
+          <label htmlFor="limit-input" className="stat-label">Limit</label>
+          <input
+            id="limit-input"
+            type="number"
+            min="1"
+            max="999"
+            className="stat-input"
+            value={limit}
+            onChange={handleLimitChange}
+            aria-label="Edit counter limit"
+          />
         </div>
         <div className="stat-chip">
           <p className="stat-label">Session High</p>
@@ -77,7 +99,7 @@ function Counter() {
       </div>
 
       {/* ── Warning (conditional rendering) ── */}
-      <WarningMessage count={count} limit={LIMIT} />
+      <WarningMessage count={count} limit={safeLimit} />
 
       {/* ── Control buttons ── */}
       <CounterControls
